@@ -68,7 +68,7 @@
       "params": [
         {
           "kind": "int",
-          "max": null,
+          "max": 2147483647,
           "min": 1,
           "name": "byte_width"
         }
@@ -192,5 +192,5 @@
       "params": []
     }
   },
-  "version": "1.1.0"
+  "version": "2.0.0"
 }

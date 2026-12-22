@@ -753,6 +753,20 @@ class TestBuildOutputSchema:
         ):
             build_output_schema(assignments)
 
+    @pytest.mark.parametrize("width", ["2147483648", "99999999999"])
+    def test_fixed_size_binary_width_above_int32_names_the_assignment(
+        self, width: str
+    ) -> None:
+        """A width Arrow cannot hold fails as TransformationError, not OverflowError."""
+        assignments = _document(
+            [_assignment("x", f"FixedSizeBinary({width})", _expr(_get("x")))]
+        ).assignments
+        with pytest.raises(
+            TransformationError,
+            match=r"assignment\[0\] target='x'.*FixedSizeBinary.*byte_width",
+        ):
+            build_output_schema(assignments)
+
 
 class TestPerRecordParity:
     """Edge semantics that must match the deleted per-record evaluator.

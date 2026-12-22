@@ -530,7 +530,13 @@ class TestIntegerRanges:
 
     @pytest.mark.parametrize(
         "arrow_type",
-        ["Decimal128(1, 0)", "Decimal128(38, 38)", "Decimal256(76, 76)"],
+        [
+            "Decimal128(1, 0)",
+            "Decimal128(38, 38)",
+            "Decimal256(76, 76)",
+            "FixedSizeBinary(1)",
+            "FixedSizeBinary(2147483647)",
+        ],
     )
     def test_boundary_values_accepted(self, arrow_type: str) -> None:
         assert isinstance(parse_arrow_type(arrow_type), pa.DataType)
@@ -544,8 +550,16 @@ class TestIntegerRanges:
             ("Decimal256(77, 0)", "precision must be between 1 and 76"),
             ("Decimal128(10, -2)", "scale must be between 0 and precision"),
             ("Decimal128(10, 11)", "scale must be between 0 and precision"),
-            ("FixedSizeBinary(0)", "byte_width must be >= 1"),
-            ("FixedSizeBinary(-3)", "byte_width must be >= 1"),
+            ("FixedSizeBinary(0)", "byte_width must be between 1 and 2147483647"),
+            ("FixedSizeBinary(-3)", "byte_width must be between 1 and 2147483647"),
+            (
+                "FixedSizeBinary(2147483648)",
+                "byte_width must be between 1 and 2147483647",
+            ),
+            (
+                "FixedSizeBinary(99999999999)",
+                "byte_width must be between 1 and 2147483647",
+            ),
         ],
     )
     def test_out_of_range_rejected(self, arrow_type: str, match: str) -> None:
